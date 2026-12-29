@@ -5,14 +5,18 @@
   --text: #17211f;
   --muted: #5b6865;
   --line: #d9e0de;
+  --control: #7f8f8b; /* outline of inputs and ticks: darker than --line, so they are easy to find */
   --accent: #0f766e;
   --accent-hover: #115e59;
   --on-accent: #ffffff;
   --soft: #dcf1ec;
   --danger: #b42318;
-  --danger-soft: #fdeceA;
-  --warn: #854d0e;
-  --warn-soft: #fdf3d0;
+  --danger-hover: #912018;
+  --danger-soft: #fdecea;
+  /* Dark green areas: the same in light and dark mode */
+  --brand-bg: #0b3d37;
+  --brand-text: #eaf5f2;
+  --brand-hover: rgb(255 255 255 / 0.12);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -22,14 +26,14 @@
     --text: #e7eeec;
     --muted: #9caba7;
     --line: #2c3a37;
+    --control: #748581;
     --accent: #4fd1bf;
     --accent-hover: #7be0d2;
     --on-accent: #06201c;
     --soft: #17403a;
     --danger: #ff9a8f;
+    --danger-hover: #ffb9b1;
     --danger-soft: #43201d;
-    --warn: #f5d06f;
-    --warn-soft: #40340f;
   }
 }
 
@@ -59,15 +63,7 @@ a { color: var(--accent); font-weight: 600; }
   margin: 0 auto;
   padding: 12px 16px;
 }
-.brand { font-size: 1.2rem; font-weight: 800; color: var(--accent); }
-.hello {
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  text-align: right;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
+.brand { font-size: 1.2rem; font-weight: 800; color: var(--accent); text-decoration: none; white-space: nowrap; }
 
 /* Cards and forms */
 .card {
@@ -84,7 +80,7 @@ input, textarea, select {
   padding: 10px 12px;
   background: var(--bg);
   color: var(--text);
-  border: 1px solid var(--line);
+  border: 1px solid var(--control);
   border-radius: 8px;
   font: inherit;
   font-size: 1rem;
@@ -93,14 +89,19 @@ input, textarea, select {
 textarea { resize: vertical; }
 .field-error { margin-top: -10px; color: var(--danger); font-size: 0.875rem; }
 .alert {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
   padding: 10px 12px;
   background: var(--danger-soft);
   color: var(--danger);
   border-radius: 8px;
 }
 
-/* Buttons */
-button {
+/* Buttons (.button is for links that look like one) */
+button, .button {
   min-height: 44px;
   padding: 8px 18px;
   background: var(--accent);
@@ -112,62 +113,32 @@ button {
   cursor: pointer;
   transition: background 0.15s;
 }
-button:hover { background: var(--accent-hover); }
+.button { display: inline-flex; align-items: center; text-decoration: none; white-space: nowrap; }
+button:hover, .button:hover { background: var(--accent-hover); }
 button:disabled { opacity: 0.5; cursor: not-allowed; }
 button.plain { background: transparent; color: var(--text); border-color: var(--line); }
 button.plain:hover { background: var(--bg); }
-button.delete { background: transparent; color: var(--danger); }
-button.delete:hover { background: var(--danger-soft); }
+button.danger { background: var(--danger); }
+button.danger:hover { background: var(--danger-hover); }
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.saved { margin-left: 6px; color: var(--accent); font-weight: 600; }
 
-/* Login and register */
-.auth {
-  display: grid;
-  place-content: center;
-  grid-template-columns: minmax(0, 400px);
-  gap: 20px;
-  min-height: 100vh;
-  padding: 24px 16px;
-}
-.auth .brand { font-size: 1.5rem; text-align: center; }
+/* Dashboard pages: a title row, then one card whose parts are split by thin lines */
+.page-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.page-head > div { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 14px; }
+.page-head h1 { font-size: 2rem; letter-spacing: -0.03em; }
+.page-card { padding: 8px 24px; }
+.page-card > * + * { border-top: 1px solid var(--line); }
+.page-card > .alert { margin: 16px 0; }
 
-/* Tasks page */
-.tasks-page {
-  display: grid;
-  gap: 24px;
-  max-width: 1040px;
-  margin: 0 auto;
-  padding: 24px 16px 48px;
+/* Phone: the title sits on the green, and the card overlaps its edge */
+@media (max-width: 719px) {
+  .page-head { padding: 16px 16px 60px; background: var(--brand-bg); color: var(--brand-text); }
+  .page-head .muted { color: inherit; }
+  .page-head button { background: #ffffff; color: var(--brand-bg); }
+  .page-head :focus-visible { outline-color: #ffffff; }
+  .page-card { margin: -40px 16px 0; padding: 8px 16px; }
 }
-.task-list { display: grid; gap: 12px; margin: 16px 0; padding: 0; list-style: none; }
-.task-list.loading { opacity: 0.5; }
-.task { padding: 16px; }
-.task-head { display: flex; justify-content: space-between; align-items: start; gap: 12px; }
-.task h3, .task p { min-width: 0; overflow-wrap: anywhere; }
-.task p { margin-top: 4px; white-space: pre-line; }
-.task .actions { margin-top: 12px; }
-.task.done h3 { color: var(--muted); text-decoration: line-through; }
-.task.editing { border-color: var(--accent); }
-.badge {
-  flex-shrink: 0;
-  padding: 2px 10px;
-  background: var(--warn-soft);
-  color: var(--warn);
-  border-radius: 99px;
-  font-size: 0.8rem;
-  font-weight: 600;
-}
-.badge.done { background: var(--soft); color: var(--accent); }
-.empty { margin-top: 16px; padding: 40px 24px; text-align: center; }
-.pager { justify-content: space-between; }
-
-/* Larger screens: form beside the list */
-@media (min-width: 800px) {
-  .tasks-page {
-    grid-template-columns: 340px minmax(0, 1fr);
-    align-items: start;
-    gap: 32px;
-    padding-top: 40px;
-  }
-  .task-form { position: sticky; top: 24px; }
+@media (min-width: 720px) {
+  .page-head { min-height: 44px; margin-bottom: 20px; }
 }

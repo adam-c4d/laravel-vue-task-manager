@@ -6,29 +6,42 @@ import { useAuthStore } from '@/stores/auth'
 declare module 'vue-router' {
   interface RouteMeta {
     title?: string
-    guest?: boolean
+    guest?: boolean // only for people who are not logged in
     requiresAuth?: boolean
+    hideHeader?: boolean
   }
 }
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
+  // New pages open at the top; the back button returns to where you were
+  scrollBehavior: (_to, _from, savedPosition) => savedPosition ?? { top: 0 },
   routes: [
-    { path: '/', redirect: '/tasks' },
+    { path: '/', component: () => import('@/views/HomeView.vue'), meta: { guest: true } },
+    {
+      path: '/about',
+      component: () => import('@/views/AboutView.vue'),
+      meta: { title: 'About us', guest: true },
+    },
     {
       path: '/login',
       component: () => import('@/views/LoginView.vue'),
-      meta: { title: 'Login', guest: true },
+      meta: { title: 'Login', guest: true, hideHeader: true },
     },
     {
       path: '/register',
       component: () => import('@/views/RegisterView.vue'),
-      meta: { title: 'Register', guest: true },
+      meta: { title: 'Register', guest: true, hideHeader: true },
     },
     {
       path: '/tasks',
       component: () => import('@/views/TasksView.vue'),
       meta: { title: 'My tasks', requiresAuth: true },
+    },
+    {
+      path: '/profile',
+      component: () => import('@/views/ProfileView.vue'),
+      meta: { title: 'Profile', requiresAuth: true },
     },
   ],
 })

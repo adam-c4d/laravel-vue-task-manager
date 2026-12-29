@@ -12,8 +12,10 @@ class TaskController extends Controller
     public function index(Request $request)
     {
         $tasks = $request->user()->tasks()->latest('id')->paginate(10);
+        $pending = $request->user()->tasks()->where('status', 'pending')->count();
 
-        return TaskResource::collection($tasks);
+        // Adds "pending" next to "total" in the meta part of the answer
+        return TaskResource::collection($tasks)->additional(['meta' => ['pending' => $pending]]);
     }
 
     public function store(TaskRequest $request)

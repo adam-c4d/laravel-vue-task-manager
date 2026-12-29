@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { appName } from '@/config'
 import { reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
+import FormField from '@/components/FormField.vue'
+import GuestLayout from '@/components/GuestLayout.vue'
 import { parseError } from '@/services/api'
 import { useAuthStore } from '@/stores/auth'
 import type { FieldErrors } from '@/types'
@@ -22,8 +23,9 @@ async function submit() {
     router.push('/tasks')
   } catch (e) {
     const parsed = parseError(e)
-    error.value = parsed.message
     fields.value = parsed.fields
+    // Field errors show beside their inputs, so the top message is for anything else
+    if (Object.keys(parsed.fields).length === 0) error.value = parsed.message
   } finally {
     loading.value = false
   }
@@ -31,39 +33,41 @@ async function submit() {
 </script>
 
 <template>
-  <div class="auth">
-    <div class="brand">{{ appName }}</div>
-    <form class="card form" @submit.prevent="submit">
-      <div>
-        <h1>Create your account</h1>
-        <p class="muted">Your tasks stay private to you.</p>
-      </div>
+  <GuestLayout title="Create your account" subtitle="Your tasks are visible only to you.">
+    <form class="form" @submit.prevent="submit">
       <p v-if="error" class="alert" role="alert">{{ error }}</p>
-
-      <label>Name <input v-model="form.name" autocomplete="name" required /></label>
-      <small v-if="fields.name" class="field-error">{{ fields.name[0] }}</small>
-
-      <label>Email <input v-model="form.email" type="email" autocomplete="email" required /></label>
-      <small v-if="fields.email" class="field-error">{{ fields.email[0] }}</small>
-
-      <label>
-        Password (at least 8 characters)
-        <input v-model="form.password" type="password" autocomplete="new-password" required />
-      </label>
-      <small v-if="fields.password" class="field-error">{{ fields.password[0] }}</small>
-
-      <label>
-        Confirm password
-        <input
-          v-model="form.password_confirmation"
-          type="password"
-          autocomplete="new-password"
-          required
-        />
-      </label>
-
-      <button :disabled="loading">{{ loading ? 'Creating account...' : 'Register' }}</button>
-      <p class="muted">Have an account? <RouterLink to="/login">Login</RouterLink></p>
+      <FormField
+        v-model="form.name"
+        label="Name"
+        type="text"
+        autocomplete="name"
+        :error="fields.name?.[0]"
+      />
+      <FormField
+        v-model="form.email"
+        label="Email"
+        type="email"
+        autocomplete="email"
+        :error="fields.email?.[0]"
+      />
+      <FormField
+        v-model="form.password"
+        label="Password"
+        type="password"
+        autocomplete="new-password"
+        hint="At least 8 characters"
+        :error="fields.password?.[0]"
+      />
+      <FormField
+        v-model="form.password_confirmation"
+        label="Confirm password"
+        type="password"
+        autocomplete="new-password"
+      />
+      <button :disabled="loading">{{ loading ? 'Creating account...' : 'Create account' }}</button>
     </form>
-  </div>
+    <template #footer>
+      Already registered? <RouterLink to="/login">Log in</RouterLink>
+    </template>
+  </GuestLayout>
 </template>

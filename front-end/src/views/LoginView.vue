@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { appName } from '@/config'
 import { reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
+import FormField from '@/components/FormField.vue'
+import GuestLayout from '@/components/GuestLayout.vue'
 import { parseError } from '@/services/api'
 import { useAuthStore } from '@/stores/auth'
 
@@ -19,6 +20,7 @@ async function submit() {
     router.push('/tasks')
   } catch (e) {
     error.value = parseError(e).message
+    form.password = ''
   } finally {
     loading.value = false
   }
@@ -26,23 +28,20 @@ async function submit() {
 </script>
 
 <template>
-  <div class="auth">
-    <div class="brand">{{ appName }}</div>
-    <form class="card form" @submit.prevent="submit">
-      <div>
-        <h1>Welcome back</h1>
-        <p class="muted">Log in to see your tasks.</p>
-      </div>
+  <GuestLayout title="Welcome back" subtitle="Log in to pick up where you left off.">
+    <form class="form" @submit.prevent="submit">
       <p v-if="error" class="alert" role="alert">{{ error }}</p>
-
-      <label>Email <input v-model="form.email" type="email" autocomplete="email" required /></label>
-      <label>
-        Password
-        <input v-model="form.password" type="password" autocomplete="current-password" required />
-      </label>
-
-      <button :disabled="loading">{{ loading ? 'Logging in...' : 'Login' }}</button>
-      <p class="muted">No account? <RouterLink to="/register">Register</RouterLink></p>
+      <FormField v-model="form.email" label="Email" type="email" autocomplete="email" />
+      <FormField
+        v-model="form.password"
+        label="Password"
+        type="password"
+        autocomplete="current-password"
+      />
+      <button :disabled="loading">{{ loading ? 'Logging in...' : 'Log in' }}</button>
     </form>
-  </div>
+    <template #footer>
+      New here? <RouterLink to="/register">Create an account</RouterLink>
+    </template>
+  </GuestLayout>
 </template>

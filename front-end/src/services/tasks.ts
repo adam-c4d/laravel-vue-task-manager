@@ -1,8 +1,8 @@
 import api from '@/services/api'
-import type { Paginated, Task, TaskForm } from '@/types'
+import type { TaskForm, TaskPage } from '@/types'
 
 export async function getTasks(page: number) {
-  const { data } = await api.get<Paginated<Task>>('/tasks', { params: { page } })
+  const { data } = await api.get<TaskPage>('/tasks', { params: { page } })
   return data
 }
 

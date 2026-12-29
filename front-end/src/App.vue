@@ -1,31 +1,20 @@
 <script setup lang="ts">
-import { appName } from '@/config'
-import { onMounted } from 'vue'
-import { useRouter } from 'vue-router'
-import { useAuthStore } from '@/stores/auth'
+import { computed } from 'vue'
+import { useRoute } from 'vue-router'
+import AppLayout from '@/components/AppLayout.vue'
+import SiteHeader from '@/components/SiteHeader.vue'
 
-const auth = useAuthStore()
-const router = useRouter()
+const route = useRoute()
 
-// After a page refresh, load the user again
-onMounted(() => {
-  if (auth.isLoggedIn) auth.fetchUser().catch(() => {})
-})
-
-async function logout() {
-  await auth.logout()
-  router.push('/login')
-}
+// Login and register have their own layout. No route is matched until the first page has loaded.
+const showHeader = computed(() => route.matched.length > 0 && !route.meta.hideHeader)
 </script>
 
 <template>
-  
-  <header v-if="auth.isLoggedIn" class="topbar">
-    <div class="topbar-inner">
-      <span class="brand">{{ appName }}</span>
-      <span class="hello muted">{{ auth.user?.name }}</span>
-      <button class="plain" @click="logout">Logout</button>
-    </div>
-  </header>
-  <main><RouterView /></main>
+  <!-- Logged-in pages get the sidebar, public pages get the header -->
+  <AppLayout v-if="route.meta.requiresAuth"><RouterView /></AppLayout>
+  <template v-else>
+    <SiteHeader v-if="showHeader" />
+    <main><RouterView /></main>
+  </template>
 </template>

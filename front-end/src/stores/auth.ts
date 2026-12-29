@@ -1,10 +1,18 @@
 import { computed, ref } from 'vue'
 import { defineStore } from 'pinia'
-import api from '@/services/api'
-import type { AuthResponse, LoginForm, RegisterForm, User } from '@/types'
+import api, { parseError } from '@/services/api'
+import type {
+  AuthResponse,
+  LoginForm,
+  PasswordForm,
+  ProfileForm,
+  RegisterForm,
+  User,
+} from '@/types'
 
 export const useAuthStore = defineStore('auth', () => {
   const user = ref<User | null>(null)
+  const userError = ref('') // why the user could not be loaded
   const token = ref(localStorage.getItem('token'))
   const isLoggedIn = computed(() => !!token.value)
 
@@ -31,8 +39,28 @@ export const useAuthStore = defineStore('auth', () => {
   }
 
   async function fetchUser() {
-    const { data } = await api.get<User>('/me')
+    userError.value = ''
+    try {
+      const { data } = await api.get<User>('/me')
+      user.value = data
+    } catch (e) {
+      userError.value = parseError(e).message
+    }
+  }
+
+  async function updateProfile(form: ProfileForm) {
+    const { data } = await api.put<User>('/profile', form)
     user.value = data
+  }
+
+  async function updatePassword(form: PasswordForm) {
+    await api.put('/profile/password', form)
+  }
+
+  async function deleteAccount(password: string) {
+    // With delete, axios wants the body inside "data"
+    await api.delete('/profile', { data: { password } })
+    clear()
   }
 
   async function logout() {
@@ -44,5 +72,16 @@ export const useAuthStore = defineStore('auth', () => {
     clear()
   }
 
-  return { user, isLoggedIn, login, register, fetchUser, logout }
+  return {
+    user,
+    userError,
+    isLoggedIn,
+    login,
+    register,
+    fetchUser,
+    updateProfile,
+    updatePassword,
+    deleteAccount,
+    logout,
+  }
 })
